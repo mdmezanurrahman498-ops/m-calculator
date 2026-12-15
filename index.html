@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#eaf4ff">
 <title>M Calculator</title>
 <meta name="description" content="M Calculator — সহজে মোট নম্বর, GPA ও গ্রেড হিসাব করুন। ফোনে ইনস্টল করে অফলাইনেও ব্যবহার করা যায়।">
 <meta property="og:type" content="website">
@@ -20,6 +20,7 @@
 <meta name="twitter:description" content="সহজে মোট নম্বর, GPA ও গ্রেড হিসাব করুন। ফোনে ইনস্টল করে অফলাইনেও ব্যবহার করা যায়।">
 <meta name="twitter:image" content="https://mcalculatorbd.pages.dev/images/og-cover.jpg">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" as="image" href="./images/poster.jpg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -98,9 +99,31 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
  .credit-text .name{font-size:14px}
 }
 @media(min-width:600px){body{height:min(100dvh,860px)}}
+
+#splash{position:fixed;inset:0;z-index:100;background:#eaf4ff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .45s ease}
+#splash img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+#splash.hide{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#splash{transition:none}}
 </style>
 </head>
 <body>
+<div id="splash" role="img" aria-label="M Calculator">
+  <img src="./images/poster.jpg" alt="M Calculator">
+</div>
+<script>
+(function(){
+  var splash=document.getElementById('splash');
+  var done=false;
+  function dismiss(){
+    if(done)return;done=true;
+    splash.classList.add('hide');
+    setTimeout(function(){splash.remove();},500);
+  }
+  splash.addEventListener('click',dismiss);
+  var delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?900:2000;
+  setTimeout(dismiss,delay);
+})();
+</script>
 <main class="app">
   <section class="display">
     <label for="expression">প্রতিটি বিষয়ের নম্বর (+ দিয়ে আলাদা করুন)</label>

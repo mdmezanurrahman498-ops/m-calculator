@@ -113,7 +113,7 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
   <div class="status" id="status">নম্বর লিখলেই ফলাফল দেখা যাবে।</div>
   <p class="note">গ্রেডিং: ৮০=A+ · ৭০=A · ৬০=A− · ৫০=B · ৪০=C · ৩৩=D · ৩৩-এর নিচে=F</p>
 
-  <button id="installApp" class="install-app" type="button" hidden>
+  <button id="installApp" class="install-app" type="button">
     ফোনে ইনস্টল করুন
   </button>
 </main>
@@ -201,8 +201,15 @@ window.addEventListener("beforeinstallprompt", (event) => {
   deferredInstallPrompt = event;
   installButton.hidden = false;
 });
+if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+  installButton.hidden = true;
+}
 installButton?.addEventListener("click", async () => {
-  if (!deferredInstallPrompt) return;
+  if (!deferredInstallPrompt) {
+    const st=document.getElementById("status");
+    if(st){st.textContent="ইনস্টল করতে Chrome-এর ⋮ মেনু থেকে Install app / Add to Home screen চাপুন।";st.className="status";}
+    return;
+  }
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;

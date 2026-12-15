@@ -43,7 +43,7 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
 .key:active{transform:scale(.95);box-shadow:inset 0 2px 7px rgba(31,80,140,.14)}
 .key.op{background:linear-gradient(180deg,#eaf5ff,#dcecff);border-color:#cfe6fb;color:var(--blue2)}
 .key.clear{background:linear-gradient(180deg,#fff4f4,#ffe9e9);border-color:#f8d7d7;color:var(--red);font-size:15px}
-.key[data-action="remove"]{font-size:13.5px;line-height:1.15;padding:2px}
+.key[data-action="copy"]{font-size:15px;line-height:1.15;padding:2px;background:linear-gradient(180deg,#eafbf3,#d9f5e8);border-color:#bfe9d4;color:#12805c}
 .key.equal{background:linear-gradient(160deg,#3aa5f2,#1678d0);border-color:#1678d0;color:white;font-size:22px;box-shadow:0 8px 18px rgba(22,120,208,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .results{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
 .result{min-width:0;background:#fbfcfe;border:1px solid #e8eef6;border-top:3px solid #bcdcf7;border-radius:13px;text-align:center;padding:7px 4px;box-shadow:0 4px 12px rgba(31,80,140,.05)}
@@ -115,7 +115,7 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
     <button class="key" data-value="7">7</button>
     <button class="key" data-value="8">8</button>
     <button class="key" data-value="9">9</button>
-    <button class="key op" data-action="remove">শেষ সংখ্যা</button>
+    <button class="key" data-action="copy" aria-label="ফলাফল কপি করুন">কপি</button>
     <button class="key" data-value="4">4</button>
     <button class="key" data-value="5">5</button>
     <button class="key" data-value="6">6</button>
@@ -132,7 +132,7 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
     <div class="result"><span>GPA</span><strong id="gpa">—</strong><small>৫.০০-এর মধ্যে</small></div>
     <div class="result"><span>গ্রেড</span><strong id="grade">—</strong><small id="pass">ফলাফল</small></div>
   </section>
-  <div class="status" id="status">নম্বর লিখলেই ফলাফল দেখা যাবে।</div>
+  <div class="status" id="status">নম্বর লিখে = চাপুন।</div>
   <p class="note">গ্রেডিং: ৮০=A+ · ৭০=A · ৬০=A− · ৫০=B · ৪০=C · ৩৩=D · ৩৩-এর নিচে=F</p>
 
   <button id="installApp" class="install-app" type="button">
@@ -170,51 +170,85 @@ function letter(g){
   if(g>=1)return 'D';
   return 'F';
 }
-function update(){
+let lastResult=null;
+function bnDigits(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);}
+function setStatus(message,error){statusEl.textContent=message;statusEl.className=error?'status error':'status';}
+function resetResults(message){
+  lastResult=null;
+  totalEl.textContent=gpaEl.textContent=gradeEl.textContent='—';
+  countEl.textContent='বিষয়: —';passEl.textContent='ফলাফল';
+  setStatus(message,false);
+}
+function onEdit(){
+  resetResults(input.value.trim()?'ফলাফল দেখতে = চাপুন।':'নম্বর লিখে = চাপুন।');
+}
+function calculate(){
   const raw=input.value.trim();
-  if(!raw){totalEl.textContent=gpaEl.textContent=gradeEl.textContent='—';countEl.textContent='বিষয়: —';passEl.textContent='ফলাফল';statusEl.textContent='নম্বর লিখলেই ফলাফল দেখা যাবে।';statusEl.className='status';return;}
+  if(!raw){resetResults('আগে নম্বর লিখুন, তারপর = চাপুন।');return;}
   if(!/^\d+(?:\.\d+)?(?:\+\d+(?:\.\d+)?)*$/.test(raw)){
-    clearResults('সঠিকভাবে + দিয়ে নম্বর লিখুন।');return;
+    resetResults('');setStatus('সঠিকভাবে + দিয়ে নম্বর লিখুন।',true);return;
   }
   const marks=raw.split('+').map(Number);
   if(marks.some(n=>!Number.isFinite(n)||n<0||n>100)){
-    clearResults('প্রতিটি বিষয়ের নম্বর ০ থেকে ১০০-এর মধ্যে হতে হবে।');return;
+    resetResults('');setStatus('প্রতিটি বিষয়ের নম্বর ০ থেকে ১০০-এর মধ্যে হতে হবে।',true);return;
   }
   const sum=marks.reduce((a,b)=>a+b,0);
   const points=marks.map(gradePoint);
   const failed=points.some(p=>p===0);
   const avg=points.reduce((a,b)=>a+b,0)/points.length;
   const finalGpa=failed?0:avg;
-  totalEl.textContent=Number.isInteger(sum)?sum:sum.toFixed(2);
-  gpaEl.textContent=finalGpa.toFixed(2);
-  gradeEl.textContent=letter(finalGpa);
-  countEl.textContent='বিষয়: '+String(marks.length).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])+'টি';
-  passEl.textContent=failed?'অকৃতকার্য':'পাস';
-  statusEl.textContent='ফলাফল স্বয়ংক্রিয়ভাবে হিসাব করা হয়েছে।';
-  statusEl.className='status';
+  const totalText=Number.isInteger(sum)?String(sum):sum.toFixed(2);
+  const gpaText=finalGpa.toFixed(2);
+  const gradeText=letter(finalGpa);
+  const passText=failed?'অকৃতকার্য':'পাস';
+  totalEl.textContent=totalText;
+  gpaEl.textContent=gpaText;
+  gradeEl.textContent=gradeText;
+  countEl.textContent='বিষয়: '+bnDigits(marks.length)+'টি';
+  passEl.textContent=passText;
+  lastResult='মোট নম্বর: '+totalText+'\nGPA: '+gpaText+'\nগ্রেড: '+gradeText+'\nবিষয়: '+bnDigits(marks.length)+'টি · '+passText;
+  setStatus('ফলাফল হিসাব করা হয়েছে।',false);
 }
-function clearResults(message){totalEl.textContent=gpaEl.textContent=gradeEl.textContent='—';countEl.textContent='বিষয়: —';passEl.textContent='ফলাফল';statusEl.textContent=message;statusEl.className='status error';}
-function append(v){input.value+=v;update();}
+async function copyResult(){
+  if(!lastResult){setStatus('আগে = চেপে ফলাফল বের করুন।',true);return;}
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(lastResult);
+    }else{
+      const ta=document.createElement('textarea');
+      ta.value=lastResult;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      const ok=document.execCommand('copy');
+      ta.remove();
+      if(!ok)throw new Error('copy failed');
+    }
+    setStatus('ফলাফল কপি হয়েছে।',false);
+  }catch(e){
+    setStatus('কপি করা যায়নি, আবার চেষ্টা করুন।',true);
+  }
+}
+function append(v){input.value+=v;onEdit();}
 document.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
  const a=btn.dataset.action,v=btn.dataset.value;
  if(v!==undefined)append(v);
- else if(a==='clear'){input.value='';update();}
- else if(a==='back'){input.value=input.value.slice(0,-1);update();}
- else if(a==='remove'){input.value=input.value.replace(/\+?[^+]*$/,'');update();}
- else if(a==='reset-entry'){input.value='';update();}
+ else if(a==='clear'){input.value='';onEdit();}
+ else if(a==='back'){input.value=input.value.slice(0,-1);onEdit();}
+ else if(a==='copy'){copyResult();}
+ else if(a==='reset-entry'){input.value='';onEdit();}
  else if(a==='00')append('00');
- else if(a==='calculate'){update();input.blur();}
+ else if(a==='calculate'){calculate();}
 }));
 input.addEventListener('focus',()=>input.blur());
 document.querySelectorAll('.key').forEach(btn=>btn.addEventListener('pointerdown',e=>e.preventDefault()));
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^[0-9.+]$/.test(e.key)){e.preventDefault();append(e.key);}
- else if(e.key==='Backspace'){e.preventDefault();input.value=input.value.slice(0,-1);update();}
- else if(e.key==='Enter'||e.key==='='){e.preventDefault();update();}
- else if(e.key==='Escape'||e.key==='Delete'){e.preventDefault();input.value='';update();}
+ else if(e.key==='Backspace'){e.preventDefault();input.value=input.value.slice(0,-1);onEdit();}
+ else if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate();}
+ else if(e.key==='Escape'||e.key==='Delete'){e.preventDefault();input.value='';onEdit();}
 });
-update();
+resetResults('নম্বর লিখে = চাপুন।');
 </script>
 
 <script>

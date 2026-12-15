@@ -31,72 +31,72 @@
 :root{--ink:#202938;--muted:#788395;--blue:#258fe8;--blue2:#1678d0;--green:#16865b;--red:#d74747}
 *{box-sizing:border-box}
 html{height:100%;background:linear-gradient(165deg,#f7fbff 0%,#eaf2fb 55%,#eef7f2 100%);overscroll-behavior:none}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;background:radial-gradient(520px 340px at 12% -6%,rgba(90,180,245,.28),transparent 65%),radial-gradient(460px 320px at 105% 8%,rgba(94,234,190,.20),transparent 65%),linear-gradient(165deg,#f7fbff 0%,#eaf2fb 55%,#eef7f2 100%);font-family:Inter,"Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 12px calc(8px + env(safe-area-inset-bottom))}
-.app{flex:none;width:min(100%,410px);display:flex;flex-direction:column;padding:14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:0 24px 55px rgba(31,80,140,.14),0 3px 12px rgba(31,80,140,.06),inset 0 1px 0 #fff}
-.display{flex:none;border:1px solid #dcebf8;border-radius:16px;background:linear-gradient(180deg,#f4faff,#eef6fd);box-shadow:inset 0 2px 8px rgba(22,120,208,.07),inset 0 1px 0 #fff;padding:9px 13px;margin-bottom:9px}
-.display label{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-bottom:3px}
-#expression{width:100%;border:0;outline:0;background:transparent;caret-color:transparent;cursor:default;-webkit-user-select:none;user-select:none;font-size:24px;line-height:1.2;font-weight:650;color:var(--ink);text-align:right;letter-spacing:.4px;padding:0}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;background:radial-gradient(520px 340px at 12% -6%,rgba(90,180,245,.28),transparent 65%),radial-gradient(460px 320px at 105% 8%,rgba(94,234,190,.20),transparent 65%),linear-gradient(165deg,#f7fbff 0%,#eaf2fb 55%,#eef7f2 100%);font-family:Inter,"Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 8px calc(6px + env(safe-area-inset-bottom))}
+.app{flex:1 1 auto;min-height:0;width:min(100%,460px);display:flex;flex-direction:column;padding:14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:0 24px 55px rgba(31,80,140,.14),0 3px 12px rgba(31,80,140,.06),inset 0 1px 0 #fff}
+.display{flex:none;border:1px solid #dcebf8;border-radius:16px;background:linear-gradient(180deg,#f4faff,#eef6fd);box-shadow:inset 0 2px 8px rgba(22,120,208,.07),inset 0 1px 0 #fff;padding:12px 14px;margin-bottom:10px}
+.display label{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-bottom:3px}
+#expression{width:100%;border:0;outline:0;background:transparent;caret-color:transparent;cursor:default;-webkit-user-select:none;user-select:none;font-size:30px;line-height:1.25;font-weight:650;color:var(--ink);text-align:right;letter-spacing:.4px;padding:0}
 #expression::placeholder{color:#b4bdc9}
-.hint{font-size:10px;line-height:1.35;color:#9aa4b2;text-align:right;margin-top:2px}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.hint{font-size:10.5px;line-height:1.35;color:#9aa4b2;text-align:right;margin-top:2px}
+.keys{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:8px}
 button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background .15s}
-.key{height:clamp(46px,7.2dvh,56px);min-height:44px;border-radius:14px;background:linear-gradient(180deg,#ffffff,#f2f6fb);border:1px solid #e6edf5;color:#273345;font-size:20px;font-weight:650;box-shadow:0 3px 8px rgba(31,80,140,.07),inset 0 1px 0 #fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.key{height:100%;min-height:48px;border-radius:14px;background:linear-gradient(180deg,#ffffff,#f2f6fb);border:1px solid #e6edf5;color:#273345;font-size:22px;font-weight:650;box-shadow:0 3px 8px rgba(31,80,140,.07),inset 0 1px 0 #fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .key:active{transform:scale(.95);box-shadow:inset 0 2px 7px rgba(31,80,140,.14)}
 .key.op{background:linear-gradient(180deg,#eaf5ff,#dcecff);border-color:#cfe6fb;color:var(--blue2)}
 .key.clear{background:linear-gradient(180deg,#fff4f4,#ffe9e9);border-color:#f8d7d7;color:var(--red);font-size:15px}
 .key[data-action="copy"]{font-size:15px;line-height:1.15;padding:2px;background:linear-gradient(180deg,#eafbf3,#d9f5e8);border-color:#bfe9d4;color:#12805c}
 .key.equal{background:linear-gradient(160deg,#3aa5f2,#1678d0);border-color:#1678d0;color:white;font-size:22px;box-shadow:0 8px 18px rgba(22,120,208,.32),inset 0 1px 0 rgba(255,255,255,.35)}
-.results{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
-.result{min-width:0;background:#fbfcfe;border:1px solid #e8eef6;border-top:3px solid #bcdcf7;border-radius:13px;text-align:center;padding:7px 4px;box-shadow:0 4px 12px rgba(31,80,140,.05)}
+.results{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.result{min-width:0;background:#fbfcfe;border:1px solid #e8eef6;border-top:3px solid #bcdcf7;border-radius:14px;text-align:center;padding:9px 4px;box-shadow:0 4px 12px rgba(31,80,140,.05)}
 .result:nth-child(1){border-top-color:#35a7e8;background:linear-gradient(180deg,#f2f9ff,#fff)}
 .result:nth-child(1) strong{color:#1678d0}
 .result:nth-child(2){border-top-color:#2fbf8f;background:linear-gradient(180deg,#f0fbf6,#fff)}
 .result:nth-child(2) strong{color:#12805c}
 .result:nth-child(3){border-top-color:#f2b544;background:linear-gradient(180deg,#fffaf0,#fff)}
 .result:nth-child(3) strong{color:#c07f10}
-.result span{display:block;color:var(--muted);font-size:10.5px;line-height:1.3;margin-bottom:2px}
-.result strong{display:block;font-size:20px;line-height:1.15;font-weight:800;overflow-wrap:anywhere}
-.result small{display:block;color:#9aa4b2;font-size:9.5px;line-height:1.3;margin-top:1px}
-.status{flex:none;text-align:center;font-size:11px;line-height:1.35;min-height:15px;margin-top:6px;color:var(--muted)}
+.result span{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;margin-bottom:2px}
+.result strong{display:block;font-size:24px;line-height:1.15;font-weight:800;overflow-wrap:anywhere}
+.result small{display:block;color:#9aa4b2;font-size:10px;line-height:1.3;margin-top:1px}
+.status{flex:none;text-align:center;font-size:11.5px;line-height:1.35;min-height:16px;margin-top:8px;color:var(--muted)}
 .status.error{color:var(--red)}
 .note{flex:none;text-align:center;color:#9aa4b2;font-size:9.5px;line-height:1.4;margin:3px 2px 0}
-.install-app{flex:none;display:block;width:100%;margin:8px 0 0;padding:10px 14px;border-radius:13px;background:linear-gradient(160deg,#3aa5f2,#1678d0);color:#fff;font-size:13.5px;font-weight:750;box-shadow:0 8px 18px rgba(22,120,208,.28),inset 0 1px 0 rgba(255,255,255,.35);-webkit-tap-highlight-color:transparent}
+.install-app{flex:none;display:block;width:100%;margin:8px 0 0;padding:11px 14px;border-radius:13px;background:linear-gradient(160deg,#3aa5f2,#1678d0);color:#fff;font-size:13.5px;font-weight:750;box-shadow:0 8px 18px rgba(22,120,208,.28),inset 0 1px 0 rgba(255,255,255,.35);-webkit-tap-highlight-color:transparent}
 .install-app[hidden]{display:none}
-.footer{flex:none;width:min(100%,410px);margin:8px auto 0;text-align:center;color:#8993a2}
-.credit{display:flex;align-items:center;justify-content:center;gap:10px}
-.credit img{width:42px;height:42px;flex:none;border-radius:50%;object-fit:cover;object-position:center;border:2.5px solid #fff;box-shadow:0 0 0 2px #bcdcf7,0 5px 13px rgba(22,120,208,.22)}
+.footer{flex:none;width:min(100%,460px);margin:7px auto 0;text-align:center;color:#8993a2}
+.credit{display:flex;align-items:center;justify-content:center;gap:8px}
+.credit img{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover;object-position:center;border:2px solid #fff;box-shadow:0 0 0 1.5px #bcdcf7,0 4px 10px rgba(22,120,208,.20)}
 .credit-text{text-align:left}
-.credit-text .eyebrow{font-size:8px;letter-spacing:2.2px;font-weight:800;color:#8aa0b8;text-transform:uppercase;line-height:1.35}
-.credit-text .name{margin-top:1px;font-size:16px;font-weight:850;letter-spacing:.3px;line-height:1.25;background:linear-gradient(92deg,#123c69 0%,#1678d0 52%,#35a7e8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.credit-text .eyebrow{font-size:7px;letter-spacing:1.9px;font-weight:800;color:#8aa0b8;text-transform:uppercase;line-height:1.35}
+.credit-text .name{margin-top:0;font-size:13.5px;font-weight:850;letter-spacing:.3px;line-height:1.25;background:linear-gradient(92deg,#123c69 0%,#1678d0 52%,#35a7e8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-height:680px){
- body{padding:7px 10px calc(6px + env(safe-area-inset-bottom))}
+ body{padding:6px 7px calc(5px + env(safe-area-inset-bottom))}
  .app{padding:11px 12px;border-radius:20px}
- .display{padding:7px 11px;margin-bottom:7px}
+ .display{padding:8px 12px;margin-bottom:8px}
  .display label{font-size:10px;margin-bottom:1px}
- #expression{font-size:21px}
+ #expression{font-size:25px}
  .hint{font-size:9px}
- .keys{gap:6px}
- .key{height:clamp(44px,7dvh,50px);font-size:18px;border-radius:12px}
+ .keys{gap:7px}
+ .key{min-height:44px;font-size:20px;border-radius:12px}
  .key.equal{font-size:20px}
- .results{gap:6px;margin-top:7px}
- .result{padding:5px 3px}
- .result strong{font-size:17px}
+ .results{gap:7px;margin:0 0 8px}
+ .result{padding:7px 3px}
+ .result strong{font-size:20px}
  .status{font-size:10px;min-height:13px;margin-top:4px}
  .note{font-size:9px;margin-top:2px}
  .install-app{margin-top:6px;padding:8px 12px;font-size:12.5px}
- .footer{margin-top:7px}
- .credit img{width:40px;height:40px}
- .credit-text .name{font-size:15.5px}
+ .footer{margin-top:6px}
+ .credit img{width:30px;height:30px}
+ .credit-text .name{font-size:13px}
 }
 
 @media(max-height:580px){
  .hint,.note{display:none}
  .display label{font-size:9.5px}
- #expression{font-size:19px}
- .result strong{font-size:16px}
+ #expression{font-size:22px}
+ .result strong{font-size:18px}
  .install-app{padding:7px 12px}
- .credit img{width:36px;height:36px}
- .credit-text .name{font-size:14px}
+ .credit img{width:28px;height:28px}
+ .credit-text .name{font-size:12.5px}
 }
 @media(min-width:600px){body{height:min(100dvh,860px)}}
 
@@ -130,6 +130,11 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
     <input id="expression" readonly inputmode="none" tabindex="-1" autocomplete="off" spellcheck="false" aria-label="বিষয়ভিত্তিক নম্বর" placeholder="যেমন: 80+70+65+90">
     <div class="hint">প্রতিটি সংখ্যা একটি বিষয়ের নম্বর (১০০-এর মধ্যে)</div>
   </section>
+  <section class="results" aria-live="polite">
+    <div class="result"><span>মোট নম্বর</span><strong id="total">—</strong><small id="count">বিষয়: —</small></div>
+    <div class="result"><span>GPA</span><strong id="gpa">—</strong><small>৫.০০-এর মধ্যে</small></div>
+    <div class="result"><span>গ্রেড</span><strong id="grade">—</strong><small id="pass">ফলাফল</small></div>
+  </section>
   <section class="keys" aria-label="Calculator keypad">
     <button class="key clear" data-action="clear">AC</button>
     <button class="key" data-action="back">⌫</button>
@@ -150,11 +155,6 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
     <button class="key" data-value="0" style="grid-column:span 2">0</button>
     <button class="key" data-action="00">00</button>
   </section>
-  <section class="results" aria-live="polite">
-    <div class="result"><span>মোট নম্বর</span><strong id="total">—</strong><small id="count">বিষয়: —</small></div>
-    <div class="result"><span>GPA</span><strong id="gpa">—</strong><small>৫.০০-এর মধ্যে</small></div>
-    <div class="result"><span>গ্রেড</span><strong id="grade">—</strong><small id="pass">ফলাফল</small></div>
-  </section>
   <div class="status" id="status">নম্বর লিখে = চাপুন।</div>
   <p class="note">গ্রেডিং: ৮০=A+ · ৭০=A · ৬০=A− · ৫০=B · ৪০=C · ৩৩=D · ৩৩-এর নিচে=F</p>
 
@@ -164,7 +164,7 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
 </main>
 <footer class="footer">
   <div class="credit">
-    <img src="./images/author.jpg" alt="Md. Mezanur Rahman" width="42" height="42">
+    <img src="./images/author.jpg" alt="Md. Mezanur Rahman" width="32" height="32">
     <div class="credit-text">
       <div class="eyebrow">DESIGNED &amp; DEVELOPED BY</div>
       <div class="name">Md. Mezanur Rahman</div>

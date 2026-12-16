@@ -62,6 +62,43 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
 .note{flex:none;text-align:center;color:#9aa4b2;font-size:9.5px;line-height:1.4;margin:3px 2px 0}
 .install-app{flex:none;display:block;width:100%;margin:8px 0 0;padding:11px 14px;border-radius:13px;background:linear-gradient(160deg,#3aa5f2,#1678d0);color:#fff;font-size:13.5px;font-weight:750;box-shadow:0 8px 18px rgba(22,120,208,.28),inset 0 1px 0 rgba(255,255,255,.35);-webkit-tap-highlight-color:transparent}
 .install-app[hidden]{display:none}
+.key.rank{background:linear-gradient(160deg,#fff3d6,#ffe3a3);border-color:#f2cf7e;color:#9a6508;font-size:15px;font-weight:800;line-height:1.15;padding:2px;box-shadow:0 8px 18px rgba(242,181,68,.28),inset 0 1px 0 #fff}
+#calcView{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#rankView{display:none;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:1px}
+#rankView.open{display:flex}
+.rank-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back-btn{flex:none;padding:9px 13px;border-radius:12px;background:linear-gradient(180deg,#eaf5ff,#dcecff);border:1px solid #cfe6fb;color:var(--blue2);font-size:14px;font-weight:750}
+.rank-head h1{margin:0;font-size:20px;line-height:1.3}
+.rank-head p{margin:1px 0 0;color:var(--muted);font-size:11.5px;line-height:1.4}
+.rank-label{display:block;font-size:12.5px;font-weight:700;margin:4px 0 6px}
+#rankInput{width:100%;min-height:132px;resize:vertical;border:1px solid #dcebf8;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f4faff);padding:11px 12px;font:inherit;font-size:15px;line-height:1.65;color:var(--ink);outline:none}
+#rankInput:focus{border-color:#9fd0f5;box-shadow:0 0 0 3px rgba(37,143,232,.14)}
+.rank-help{color:#9aa4b2;font-size:11px;line-height:1.55;margin:6px 2px 12px}
+.tie-box{border:1px solid #e8eef6;border-radius:14px;background:#fbfcfe;padding:11px 12px;margin-bottom:12px}
+.tie-box .rank-label{margin-top:0}
+.tie-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tie-option{padding:10px 8px;border-radius:12px;background:#fff;border:1.5px solid #e2eaf3;color:#526176;font-size:13px;font-weight:700;line-height:1.4}
+.tie-option.selected{border-color:var(--blue);background:#eaf5ff;color:var(--blue2)}
+.tie-note{color:#9aa4b2;font-size:11px;line-height:1.55;margin:8px 1px 0}
+.rank-actions{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:12px}
+.rank-main{padding:12px 14px;border-radius:13px;background:linear-gradient(160deg,#3aa5f2,#1678d0);color:#fff;font-size:15px;font-weight:800;box-shadow:0 8px 18px rgba(22,120,208,.28)}
+.rank-secondary{padding:12px 13px;border-radius:13px;background:#fff;border:1px solid #e2eaf3;color:#526176;font-size:13.5px;font-weight:750}
+.rank-status{text-align:center;font-size:12px;line-height:1.45;color:var(--muted);min-height:17px;margin:-4px 0 8px}
+.rank-status.error{color:var(--red)}
+.rank-list{display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
+.rank-row{display:flex;align-items:center;gap:10px;border:1px solid #e8eef6;border-radius:14px;background:#fff;padding:9px 11px;box-shadow:0 3px 9px rgba(31,80,140,.05)}
+.rank-row.top{border-color:#f2cf7e;background:linear-gradient(180deg,#fffaf0,#fff)}
+.rank-pos{flex:none;min-width:52px;text-align:center;border-radius:11px;background:#eaf5ff;color:var(--blue2);font-weight:850;font-size:16px;padding:7px 5px}
+.rank-row.top .rank-pos{background:linear-gradient(160deg,#ffd873,#f2b544);color:#6d4700}
+.rank-who{flex:1 1 auto;min-width:0}
+.rank-who strong{display:block;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.rank-who span{display:block;color:var(--muted);font-size:11.5px;line-height:1.4}
+.rank-total{flex:none;text-align:right}
+.rank-total strong{display:block;font-size:18px;line-height:1.2}
+.rank-total span{display:block;color:#9aa4b2;font-size:10px}
+.rank-move{flex:none;display:flex;flex-direction:column;gap:4px}
+.rank-move button{width:32px;height:26px;border-radius:8px;background:#f2f6fb;border:1px solid #e2eaf3;color:var(--blue2);font-size:14px;font-weight:800;line-height:1}
+.rank-move button:disabled{opacity:.35}
 .footer{flex:none;width:min(100%,460px);margin:7px auto 0;text-align:center;color:#8993a2}
 .credit{display:flex;align-items:center;justify-content:center;gap:8px}
 .credit img{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover;object-position:center;border:2px solid #fff;box-shadow:0 0 0 1.5px #bcdcf7,0 4px 10px rgba(22,120,208,.20)}
@@ -125,6 +162,7 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
 })();
 </script>
 <main class="app">
+ <div id="calcView">
   <section class="display">
     <label for="expression">প্রতিটি বিষয়ের নম্বর (+ দিয়ে আলাদা করুন)</label>
     <input id="expression" readonly inputmode="none" tabindex="-1" autocomplete="off" spellcheck="false" aria-label="বিষয়ভিত্তিক নম্বর" placeholder="যেমন: 80+70+65+90">
@@ -154,9 +192,38 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
     <button class="key equal" data-action="calculate">=</button>
     <button class="key" data-value="0" style="grid-column:span 2">0</button>
     <button class="key" data-action="00">00</button>
+    <button class="key rank" id="openRank" type="button" aria-label="অবস্থান নির্ণয়ের পেজে যান">অবস্থান</button>
   </section>
   <div class="status" id="status">নম্বর লিখে = চাপুন।</div>
   <p class="note">গ্রেডিং: ৮০=A+ · ৭০=A · ৬০=A− · ৫০=B · ৪০=C · ৩৩=D · ৩৩-এর নিচে=F</p>
+ </div>
+ <section id="rankView" aria-label="অবস্থান নির্ণয়">
+  <div class="rank-head">
+    <button class="back-btn" id="closeRank" type="button">← ফিরে যান</button>
+    <div>
+      <h1>অবস্থান নির্ণয়</h1>
+      <p>সবার মোট নম্বর দিলে ১ম, ২য়, ৩য় এভাবে সাজিয়ে দেবে।</p>
+    </div>
+  </div>
+  <label class="rank-label" for="rankInput">নাম/রোল ও মোট নম্বর লিখুন</label>
+  <textarea id="rankInput" placeholder="প্রতি লাইনে একজন করে লিখুন। যেমন:&#10;রহিম 450&#10;করিম 445&#10;রোল ৩ 445"></textarea>
+  <p class="rank-help">নাম বা রোল না দিলেও চলবে, শুধু মোট নম্বর লিখলেই হবে। বাংলা বা ইংরেজি সংখ্যা দুটোই চলবে।</p>
+  <div class="tie-box">
+    <span class="rank-label">কারো মোট নম্বর একই হলে</span>
+    <div class="tie-options" role="group" aria-label="একই নম্বর হলে কী হবে">
+      <button class="tie-option selected" id="tieJoint" type="button">একই অবস্থান দাও</button>
+      <button class="tie-option" id="tieManual" type="button">আমি নিজে ঠিক করব</button>
+    </div>
+    <p class="tie-note" id="tieNote">একই নম্বর পেলে দুজনেই একই অবস্থান পাবে। যেমন দুজন ১ম হলে পরের জন হবে ৩য়।</p>
+  </div>
+  <div class="rank-actions">
+    <button class="rank-main" id="calcRank" type="button">অবস্থান বের করুন</button>
+    <button class="rank-secondary" id="copyRank" type="button">কপি</button>
+    <button class="rank-secondary" id="clearRank" type="button">মুছুন</button>
+  </div>
+  <div class="rank-status" id="rankStatus" aria-live="polite"></div>
+  <div class="rank-list" id="rankList"></div>
+ </section>
 
   <button id="installApp" class="install-app" type="button">
     ফোনে ইনস্টল করুন
@@ -265,6 +332,7 @@ document.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()
 input.addEventListener('focus',()=>input.blur());
 document.querySelectorAll('.key').forEach(btn=>btn.addEventListener('pointerdown',e=>e.preventDefault()));
 document.addEventListener('keydown',e=>{
+ if(document.getElementById('rankView').classList.contains('open'))return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^[0-9.+]$/.test(e.key)){e.preventDefault();append(e.key);}
  else if(e.key==='Backspace'){e.preventDefault();input.value=input.value.slice(0,-1);onEdit();}
@@ -272,6 +340,194 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape'||e.key==='Delete'){e.preventDefault();input.value='';onEdit();}
 });
 resetResults('নম্বর লিখে = চাপুন।');
+</script>
+
+<script>
+(function(){
+  const calcView=document.getElementById('calcView');
+  const rankView=document.getElementById('rankView');
+  const rankInput=document.getElementById('rankInput');
+  const rankList=document.getElementById('rankList');
+  const rankStatus=document.getElementById('rankStatus');
+  const tieJoint=document.getElementById('tieJoint');
+  const tieManual=document.getElementById('tieManual');
+  const tieNote=document.getElementById('tieNote');
+  let tieMode='joint';
+  let ranked=[];
+  let rankCopyText='';
+
+  function toEnglishDigits(text){
+    return String(text).replace(/[০-৯]/g,d=>String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+  }
+  function toBengaliDigits(value){
+    return String(value).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+  }
+  function ordinal(n){
+    const special={1:'১ম',2:'২য়',3:'৩য়',4:'৪র্থ',5:'৫ম',6:'৬ষ্ঠ',7:'৭ম',8:'৮ম',9:'৯ম',10:'১০ম'};
+    return special[n]||toBengaliDigits(n)+'তম';
+  }
+  function formatTotal(total){
+    return Number.isInteger(total)?String(total):String(parseFloat(total.toFixed(2)));
+  }
+  function escapeHtml(text){
+    return String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function setRankStatus(message,error){
+    rankStatus.textContent=message||'';
+    rankStatus.className=error?'rank-status error':'rank-status';
+  }
+  function saveRankState(){
+    try{
+      localStorage.setItem('mcalc-rank-input',rankInput.value);
+      localStorage.setItem('mcalc-rank-tie-mode',tieMode);
+    }catch(e){}
+  }
+  function setTieMode(mode,rerender){
+    tieMode=mode==='manual'?'manual':'joint';
+    tieJoint.classList.toggle('selected',tieMode==='joint');
+    tieManual.classList.toggle('selected',tieMode==='manual');
+    tieNote.textContent=tieMode==='joint'
+      ?'একই নম্বর পেলে দুজনেই একই অবস্থান পাবে। যেমন দুজন ১ম হলে পরের জন হবে ৩য়।'
+      :'একই নম্বর পাওয়া শিক্ষার্থীদের পাশে ওপরে-নিচে বাটন আসবে। সেগুলো দিয়ে আপনি নিজে ঠিক করে দিতে পারবেন কে আগে থাকবে, তারপর অবস্থান সেই অনুযায়ী ১ম, ২য়, ৩য় হবে।';
+    saveRankState();
+    if(rerender&&ranked.length)renderRank();
+  }
+  function parseEntries(){
+    const entries=[];
+    const badLines=[];
+    const lines=rankInput.value.split(/\r?\n/);
+    lines.forEach((rawLine,index)=>{
+      const line=toEnglishDigits(rawLine).trim();
+      if(!line)return;
+      const pureNumbers=line.split(/[\s,;]+/).filter(Boolean);
+      if(pureNumbers.length>2&&pureNumbers.every(part=>/^\d+(?:\.\d+)?$/.test(part))){
+        pureNumbers.forEach(part=>entries.push({name:'',total:Number(part),order:entries.length}));
+        return;
+      }
+      const match=line.match(/^(.*?)[\s,:\-–—]*(\d+(?:\.\d+)?)\s*$/);
+      if(!match){badLines.push(index+1);return;}
+      let name=match[1].replace(/[\s,:\-–—]+$/,'').trim();
+      const total=Number(match[2]);
+      if(!Number.isFinite(total)||total<0){badLines.push(index+1);return;}
+      if(/^\d+$/.test(name))name='রোল '+toBengaliDigits(name);
+      entries.push({name:name,total:total,order:entries.length});
+    });
+    return {entries:entries,badLines:badLines};
+  }
+  function positionsFor(list){
+    const positions=[];
+    list.forEach((entry,index)=>{
+      if(tieMode==='manual'||index===0||entry.total!==list[index-1].total){
+        positions.push(index+1);
+      }else{
+        positions.push(positions[index-1]);
+      }
+    });
+    return positions;
+  }
+  function renderRank(){
+    const positions=positionsFor(ranked);
+    rankList.innerHTML=ranked.map((entry,index)=>{
+      const position=positions[index];
+      const sameAsPrevious=index>0&&entry.total===ranked[index-1].total;
+      const sameAsNext=index<ranked.length-1&&entry.total===ranked[index+1].total;
+      const moveButtons=(tieMode==='manual'&&(sameAsPrevious||sameAsNext))
+        ?'<div class="rank-move">'
+          +'<button type="button" data-move="-1" data-index="'+index+'" '+(sameAsPrevious?'':'disabled')+' aria-label="ওপরে তুলুন">↑</button>'
+          +'<button type="button" data-move="1" data-index="'+index+'" '+(sameAsNext?'':'disabled')+' aria-label="নিচে নামান">↓</button>'
+          +'</div>'
+        :'';
+      const who=entry.name?escapeHtml(entry.name):'শিক্ষার্থী '+toBengaliDigits(entry.order+1);
+      return '<div class="rank-row'+(position<=3?' top':'')+'">'
+        +'<div class="rank-pos">'+ordinal(position)+'</div>'
+        +'<div class="rank-who"><strong>'+who+'</strong><span>অবস্থান: '+ordinal(position)+'</span></div>'
+        +'<div class="rank-total"><strong>'+toBengaliDigits(formatTotal(entry.total))+'</strong><span>মোট নম্বর</span></div>'
+        +moveButtons
+        +'</div>';
+    }).join('');
+    rankCopyText=ranked.map((entry,index)=>{
+      const who=entry.name||('শিক্ষার্থী '+toBengaliDigits(entry.order+1));
+      return ordinal(positions[index])+' — '+who+' — মোট নম্বর: '+toBengaliDigits(formatTotal(entry.total));
+    }).join('\n');
+    rankList.querySelectorAll('[data-move]').forEach(button=>{
+      button.addEventListener('click',()=>{
+        const from=Number(button.dataset.index);
+        const to=from+Number(button.dataset.move);
+        if(to<0||to>=ranked.length)return;
+        if(ranked[from].total!==ranked[to].total)return;
+        const temp=ranked[from];ranked[from]=ranked[to];ranked[to]=temp;
+        renderRank();
+        setRankStatus('আপনার ঠিক করে দেওয়া অনুযায়ী অবস্থান সাজানো হয়েছে।',false);
+      });
+    });
+  }
+  function calculateRank(){
+    const parsed=parseEntries();
+    if(parsed.badLines.length){
+      ranked=[];rankList.innerHTML='';rankCopyText='';
+      setRankStatus(toBengaliDigits(parsed.badLines.join(', '))+' নম্বর লাইনে মোট নম্বর পাওয়া যায়নি। ওই লাইন ঠিক করে আবার চেষ্টা করুন।',true);
+      return;
+    }
+    if(parsed.entries.length<2){
+      ranked=[];rankList.innerHTML='';rankCopyText='';
+      setRankStatus('অবস্থান বের করতে অন্তত দুজনের মোট নম্বর দিন।',true);
+      return;
+    }
+    ranked=parsed.entries.slice().sort((a,b)=>(b.total-a.total)||(a.order-b.order));
+    renderRank();
+    saveRankState();
+    setRankStatus(toBengaliDigits(ranked.length)+' জনের অবস্থান বের করা হয়েছে।',false);
+  }
+
+  document.getElementById('openRank').addEventListener('click',()=>{
+    calcView.style.display='none';
+    rankView.classList.add('open');
+    rankView.scrollTop=0;
+  });
+  document.getElementById('closeRank').addEventListener('click',()=>{
+    rankView.classList.remove('open');
+    calcView.style.display='flex';
+  });
+  tieJoint.addEventListener('click',()=>setTieMode('joint',true));
+  tieManual.addEventListener('click',()=>setTieMode('manual',true));
+  document.getElementById('calcRank').addEventListener('click',calculateRank);
+  document.getElementById('clearRank').addEventListener('click',()=>{
+    rankInput.value='';ranked=[];rankList.innerHTML='';rankCopyText='';
+    setRankStatus('',false);saveRankState();rankInput.focus();
+  });
+  document.getElementById('copyRank').addEventListener('click',async()=>{
+    if(!rankCopyText){setRankStatus('আগে অবস্থান বের করুন, তারপর কপি করুন।',true);return;}
+    try{
+      if(navigator.clipboard&&window.isSecureContext){
+        await navigator.clipboard.writeText(rankCopyText);
+      }else{
+        const ta=document.createElement('textarea');
+        ta.value=rankCopyText;ta.setAttribute('readonly','');
+        ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();
+        const ok=document.execCommand('copy');ta.remove();
+        if(!ok)throw new Error('copy failed');
+      }
+      setRankStatus('অবস্থানের তালিকা কপি হয়েছে।',false);
+    }catch(e){
+      setRankStatus('কপি করা যায়নি, আবার চেষ্টা করুন।',true);
+    }
+  });
+  rankInput.addEventListener('input',()=>{
+    saveRankState();
+    if(ranked.length)setRankStatus('নম্বর বদলেছে। নতুন অবস্থান দেখতে “অবস্থান বের করুন” চাপুন।',false);
+  });
+
+  try{
+    const savedInput=localStorage.getItem('mcalc-rank-input');
+    const savedMode=localStorage.getItem('mcalc-rank-tie-mode');
+    if(savedInput)rankInput.value=savedInput;
+    setTieMode(savedMode||'joint',false);
+    if(savedInput&&savedInput.trim())calculateRank();
+  }catch(e){
+    setTieMode('joint',false);
+  }
+})();
 </script>
 
 <script>

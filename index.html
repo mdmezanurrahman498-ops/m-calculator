@@ -85,6 +85,10 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
 .rank-secondary{padding:12px 13px;border-radius:13px;background:#fff;border:1px solid #e2eaf3;color:#526176;font-size:13.5px;font-weight:750}
 .rank-status{text-align:center;font-size:12px;line-height:1.45;color:var(--muted);min-height:17px;margin:-4px 0 8px}
 .rank-status.error{color:var(--red)}
+.tie-banner{display:none;border:1.5px solid #f2cf7e;border-radius:14px;background:linear-gradient(180deg,#fff8e8,#fff3d6);padding:11px 12px;margin-bottom:10px}
+.tie-banner.show{display:block}
+.tie-banner p{margin:0 0 9px;font-size:13px;line-height:1.55;color:#7a5606;font-weight:650}
+.tie-banner .tie-options{grid-template-columns:1fr 1fr}
 .rank-list{display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
 .rank-row{display:flex;align-items:center;gap:10px;border:1px solid #e8eef6;border-radius:14px;background:#fff;padding:9px 11px;box-shadow:0 3px 9px rgba(31,80,140,.05)}
 .rank-row.top{border-color:#f2cf7e;background:linear-gradient(180deg,#fffaf0,#fff)}
@@ -222,6 +226,13 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
     <button class="rank-secondary" id="clearRank" type="button">মুছুন</button>
   </div>
   <div class="rank-status" id="rankStatus" aria-live="polite"></div>
+  <div class="tie-banner" id="tieBanner">
+    <p id="tieBannerText"></p>
+    <div class="tie-options">
+      <button class="tie-option" id="tieJoint2" type="button">একই অবস্থান থাকুক</button>
+      <button class="tie-option" id="tieManual2" type="button">আমি নিজে ঠিক করব</button>
+    </div>
+  </div>
   <div class="rank-list" id="rankList"></div>
  </section>
 
@@ -352,6 +363,10 @@ resetResults('নম্বর লিখে = চাপুন।');
   const tieJoint=document.getElementById('tieJoint');
   const tieManual=document.getElementById('tieManual');
   const tieNote=document.getElementById('tieNote');
+  const tieBanner=document.getElementById('tieBanner');
+  const tieBannerText=document.getElementById('tieBannerText');
+  const tieJoint2=document.getElementById('tieJoint2');
+  const tieManual2=document.getElementById('tieManual2');
   let tieMode='joint';
   let ranked=[];
   let rankCopyText='';
@@ -386,6 +401,8 @@ resetResults('নম্বর লিখে = চাপুন।');
     tieMode=mode==='manual'?'manual':'joint';
     tieJoint.classList.toggle('selected',tieMode==='joint');
     tieManual.classList.toggle('selected',tieMode==='manual');
+    tieJoint2.classList.toggle('selected',tieMode==='joint');
+    tieManual2.classList.toggle('selected',tieMode==='manual');
     tieNote.textContent=tieMode==='joint'
       ?'একই নম্বর পেলে দুজনেই একই অবস্থান পাবে। যেমন দুজন ১ম হলে পরের জন হবে ৩য়।'
       :'একই নম্বর পাওয়া শিক্ষার্থীদের পাশে ওপরে-নিচে বাটন আসবে। সেগুলো দিয়ে আপনি নিজে ঠিক করে দিতে পারবেন কে আগে থাকবে, তারপর অবস্থান সেই অনুযায়ী ১ম, ২য়, ৩য় হবে।';
@@ -427,6 +444,15 @@ resetResults('নম্বর লিখে = চাপুন।');
   }
   function renderRank(){
     const positions=positionsFor(ranked);
+    const tiedCount=ranked.filter((entry,index)=>
+      (index>0&&entry.total===ranked[index-1].total)||
+      (index<ranked.length-1&&entry.total===ranked[index+1].total)).length;
+    if(tiedCount>0){
+      tieBannerText.textContent=toBengaliDigits(tiedCount)+' জনের মোট নম্বর একই হয়েছে। একই অবস্থান রাখবেন, নাকি কে আগে থাকবে তা আপনি নিজে ঠিক করে দেবেন?';
+      tieBanner.classList.add('show');
+    }else{
+      tieBanner.classList.remove('show');
+    }
     rankList.innerHTML=ranked.map((entry,index)=>{
       const position=positions[index];
       const sameAsPrevious=index>0&&entry.total===ranked[index-1].total;
@@ -464,12 +490,12 @@ resetResults('নম্বর লিখে = চাপুন।');
   function calculateRank(){
     const parsed=parseEntries();
     if(parsed.badLines.length){
-      ranked=[];rankList.innerHTML='';rankCopyText='';
+      ranked=[];rankList.innerHTML='';rankCopyText='';tieBanner.classList.remove('show');
       setRankStatus(toBengaliDigits(parsed.badLines.join(', '))+' নম্বর লাইনে মোট নম্বর পাওয়া যায়নি। ওই লাইন ঠিক করে আবার চেষ্টা করুন।',true);
       return;
     }
     if(parsed.entries.length<2){
-      ranked=[];rankList.innerHTML='';rankCopyText='';
+      ranked=[];rankList.innerHTML='';rankCopyText='';tieBanner.classList.remove('show');
       setRankStatus('অবস্থান বের করতে অন্তত দুজনের মোট নম্বর দিন।',true);
       return;
     }
@@ -490,9 +516,11 @@ resetResults('নম্বর লিখে = চাপুন।');
   });
   tieJoint.addEventListener('click',()=>setTieMode('joint',true));
   tieManual.addEventListener('click',()=>setTieMode('manual',true));
+  tieJoint2.addEventListener('click',()=>setTieMode('joint',true));
+  tieManual2.addEventListener('click',()=>setTieMode('manual',true));
   document.getElementById('calcRank').addEventListener('click',calculateRank);
   document.getElementById('clearRank').addEventListener('click',()=>{
-    rankInput.value='';ranked=[];rankList.innerHTML='';rankCopyText='';
+    rankInput.value='';ranked=[];rankList.innerHTML='';rankCopyText='';tieBanner.classList.remove('show');
     setRankStatus('',false);saveRankState();rankInput.focus();
   });
   document.getElementById('copyRank').addEventListener('click',async()=>{

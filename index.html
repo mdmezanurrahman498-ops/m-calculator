@@ -100,6 +100,10 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
 .rank-total{flex:none;text-align:right}
 .rank-total strong{display:block;font-size:18px;line-height:1.2}
 .rank-total span{display:block;color:#9aa4b2;font-size:10px}
+.rank-manual{flex:none;width:74px}
+.rank-manual label{display:block;color:#9a6508;font-size:10px;font-weight:750;line-height:1.3;margin-bottom:3px;text-align:center}
+.rank-manual input{width:100%;height:38px;border:1.5px solid #f2cf7e;border-radius:10px;background:#fff8e8;text-align:center;font:inherit;font-size:17px;font-weight:800;color:#7a5606;outline:none}
+.rank-manual input:focus{border-color:#f2b544;box-shadow:0 0 0 3px rgba(242,181,68,.22)}
 .rank-move{flex:none;display:flex;flex-direction:column;gap:4px}
 .rank-move button{width:32px;height:26px;border-radius:8px;background:#f2f6fb;border:1px solid #e2eaf3;color:var(--blue2);font-size:14px;font-weight:800;line-height:1}
 .rank-move button:disabled{opacity:.35}
@@ -212,27 +216,13 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .08s,background
   <label class="rank-label" for="rankInput">নাম/রোল ও মোট নম্বর লিখুন</label>
   <textarea id="rankInput" placeholder="প্রতি লাইনে একজন করে লিখুন। যেমন:&#10;রহিম 450&#10;করিম 445&#10;রোল ৩ 445"></textarea>
   <p class="rank-help">নাম বা রোল না দিলেও চলবে, শুধু মোট নম্বর লিখলেই হবে। বাংলা বা ইংরেজি সংখ্যা দুটোই চলবে।</p>
-  <div class="tie-box">
-    <span class="rank-label">কারো মোট নম্বর একই হলে</span>
-    <div class="tie-options" role="group" aria-label="একই নম্বর হলে কী হবে">
-      <button class="tie-option selected" id="tieJoint" type="button">একই অবস্থান দাও</button>
-      <button class="tie-option" id="tieManual" type="button">আমি নিজে ঠিক করব</button>
-    </div>
-    <p class="tie-note" id="tieNote">একই নম্বর পেলে দুজনেই একই অবস্থান পাবে। যেমন দুজন ১ম হলে পরের জন হবে ৩য়।</p>
-  </div>
+  <p class="rank-help">কারো মোট নম্বর একই হলে প্রথমে অবস্থান নির্ণয় হবে না। একই নম্বর পাওয়া শিক্ষার্থীদের পাশে অবস্থান লেখার ঘর আসবে। সেখানে অবস্থান লিখে আবার “অবস্থান বের করুন” চাপলেই অবস্থান নির্ণয় হবে।</p>
   <div class="rank-actions">
     <button class="rank-main" id="calcRank" type="button">অবস্থান বের করুন</button>
     <button class="rank-secondary" id="copyRank" type="button">কপি</button>
     <button class="rank-secondary" id="clearRank" type="button">মুছুন</button>
   </div>
   <div class="rank-status" id="rankStatus" aria-live="polite"></div>
-  <div class="tie-banner" id="tieBanner">
-    <p id="tieBannerText"></p>
-    <div class="tie-options">
-      <button class="tie-option" id="tieJoint2" type="button">একই অবস্থান থাকুক</button>
-      <button class="tie-option" id="tieManual2" type="button">আমি নিজে ঠিক করব</button>
-    </div>
-  </div>
   <div class="rank-list" id="rankList"></div>
  </section>
 
@@ -360,16 +350,11 @@ resetResults('নম্বর লিখে = চাপুন।');
   const rankInput=document.getElementById('rankInput');
   const rankList=document.getElementById('rankList');
   const rankStatus=document.getElementById('rankStatus');
-  const tieJoint=document.getElementById('tieJoint');
-  const tieManual=document.getElementById('tieManual');
-  const tieNote=document.getElementById('tieNote');
-  const tieBanner=document.getElementById('tieBanner');
-  const tieBannerText=document.getElementById('tieBannerText');
-  const tieJoint2=document.getElementById('tieJoint2');
-  const tieManual2=document.getElementById('tieManual2');
-  let tieMode='joint';
   let ranked=[];
   let rankCopyText='';
+  let resolved=false;
+  const manualPositions={};
+  let inputChangedSinceRender=false;
 
   function toEnglishDigits(text){
     return String(text).replace(/[০-৯]/g,d=>String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
@@ -392,22 +377,7 @@ resetResults('নম্বর লিখে = চাপুন।');
     rankStatus.className=error?'rank-status error':'rank-status';
   }
   function saveRankState(){
-    try{
-      localStorage.setItem('mcalc-rank-input',rankInput.value);
-      localStorage.setItem('mcalc-rank-tie-mode',tieMode);
-    }catch(e){}
-  }
-  function setTieMode(mode,rerender){
-    tieMode=mode==='manual'?'manual':'joint';
-    tieJoint.classList.toggle('selected',tieMode==='joint');
-    tieManual.classList.toggle('selected',tieMode==='manual');
-    tieJoint2.classList.toggle('selected',tieMode==='joint');
-    tieManual2.classList.toggle('selected',tieMode==='manual');
-    tieNote.textContent=tieMode==='joint'
-      ?'একই নম্বর পেলে দুজনেই একই অবস্থান পাবে। যেমন দুজন ১ম হলে পরের জন হবে ৩য়।'
-      :'একই নম্বর পাওয়া শিক্ষার্থীদের পাশে ওপরে-নিচে বাটন আসবে। সেগুলো দিয়ে আপনি নিজে ঠিক করে দিতে পারবেন কে আগে থাকবে, তারপর অবস্থান সেই অনুযায়ী ১ম, ২য়, ৩য় হবে।';
-    saveRankState();
-    if(rerender&&ranked.length)renderRank();
+    try{localStorage.setItem('mcalc-rank-input',rankInput.value);}catch(e){}
   }
   function parseEntries(){
     const entries=[];
@@ -431,78 +401,131 @@ resetResults('নম্বর লিখে = চাপুন।');
     });
     return {entries:entries,badLines:badLines};
   }
-  function positionsFor(list){
-    const positions=[];
-    list.forEach((entry,index)=>{
-      if(tieMode==='manual'||index===0||entry.total!==list[index-1].total){
-        positions.push(index+1);
-      }else{
-        positions.push(positions[index-1]);
+  function tieGroups(list){
+    const groups=[];
+    let start=0;
+    for(let i=1;i<=list.length;i++){
+      if(i===list.length||list[i].total!==list[start].total){
+        if(i-start>1)groups.push({start:start,end:i-1,entries:list.slice(start,i)});
+        start=i;
       }
-    });
-    return positions;
-  }
-  function renderRank(){
-    const positions=positionsFor(ranked);
-    const tiedCount=ranked.filter((entry,index)=>
-      (index>0&&entry.total===ranked[index-1].total)||
-      (index<ranked.length-1&&entry.total===ranked[index+1].total)).length;
-    if(tiedCount>0){
-      tieBannerText.textContent=toBengaliDigits(tiedCount)+' জনের মোট নম্বর একই হয়েছে। একই অবস্থান রাখবেন, নাকি কে আগে থাকবে তা আপনি নিজে ঠিক করে দেবেন?';
-      tieBanner.classList.add('show');
-    }else{
-      tieBanner.classList.remove('show');
     }
+    return groups;
+  }
+  function collectManualPositions(){
+    rankList.querySelectorAll('[data-manual]').forEach(field=>{
+      manualPositions[field.dataset.order]=field.value.trim();
+    });
+  }
+  function validateManualPositions(groups){
+    for(const group of groups){
+      const slots=[];
+      for(let i=group.start;i<=group.end;i++)slots.push(i+1);
+      const values=group.entries.map(entry=>{
+        const raw=toEnglishDigits(manualPositions[entry.order]||'').trim();
+        return raw===''?null:Number(raw);
+      });
+      if(values.some(v=>v===null)){
+        return {ok:false,complete:false,
+          message:'একই নম্বর পাওয়া শিক্ষার্থীদের পাশের ঘরে অবস্থান লিখে আবার “অবস্থান বের করুন” চাপুন।'};
+      }
+      if(values.some(v=>!Number.isInteger(v)||v<1)){
+        return {ok:false,complete:true,
+          message:'অবস্থানের ঘরে শুধু পূর্ণ সংখ্যা লিখুন, যেমন ১, ২, ৩।'};
+      }
+      const allSame=values.every(v=>v===values[0]);
+      if(allSame){
+        if(values[0]!==slots[0]){
+          return {ok:false,complete:true,
+            message:'সবাইকে একই অবস্থান দিতে চাইলে '+ordinal(slots[0])+' লিখুন, কারণ এই নম্বরের অবস্থান শুরু হচ্ছে '+ordinal(slots[0])+' থেকে।'};
+        }
+        continue;
+      }
+      const sorted=values.slice().sort((a,b)=>a-b);
+      const coversSlots=sorted.every((v,i)=>v===slots[i]);
+      if(!coversSlots){
+        return {ok:false,complete:true,
+          message:'এই একই নম্বরের শিক্ষার্থীদের অবস্থান হবে '+slots.map(ordinal).join(', ')+' — এই অবস্থানগুলোই ঘরে লিখে দিন। সবাইকে একই অবস্থান দিতে চাইলে সবার ঘরে '+ordinal(slots[0])+' লিখুন।'};
+      }
+    }
+    return {ok:true};
+  }
+  function renderRank(positions){
+    const groups=tieGroups(ranked);
+    const tiedOrders=new Set();
+    groups.forEach(group=>group.entries.forEach(entry=>tiedOrders.add(entry.order)));
     rankList.innerHTML=ranked.map((entry,index)=>{
-      const position=positions[index];
-      const sameAsPrevious=index>0&&entry.total===ranked[index-1].total;
-      const sameAsNext=index<ranked.length-1&&entry.total===ranked[index+1].total;
-      const moveButtons=(tieMode==='manual'&&(sameAsPrevious||sameAsNext))
-        ?'<div class="rank-move">'
-          +'<button type="button" data-move="-1" data-index="'+index+'" '+(sameAsPrevious?'':'disabled')+' aria-label="ওপরে তুলুন">↑</button>'
-          +'<button type="button" data-move="1" data-index="'+index+'" '+(sameAsNext?'':'disabled')+' aria-label="নিচে নামান">↓</button>'
+      const position=positions?positions[index]:null;
+      const who=entry.name?escapeHtml(entry.name):'শিক্ষার্থী '+toBengaliDigits(entry.order+1);
+      const manualField=tiedOrders.has(entry.order)
+        ?'<div class="rank-manual"><label>অবস্থান লিখুন</label>'
+          +'<input data-manual data-order="'+entry.order+'" type="text" inputmode="numeric" autocomplete="off" '
+          +'value="'+escapeHtml(manualPositions[entry.order]||'')+'" placeholder="যেমন: ২" aria-label="'+who+'-এর অবস্থান">'
           +'</div>'
         :'';
-      const who=entry.name?escapeHtml(entry.name):'শিক্ষার্থী '+toBengaliDigits(entry.order+1);
-      return '<div class="rank-row'+(position<=3?' top':'')+'">'
-        +'<div class="rank-pos">'+ordinal(position)+'</div>'
-        +'<div class="rank-who"><strong>'+who+'</strong><span>অবস্থান: '+ordinal(position)+'</span></div>'
+      return '<div class="rank-row'+(position!==null&&position<=3?' top':'')+'">'
+        +'<div class="rank-pos">'+(position!==null?ordinal(position):'—')+'</div>'
+        +'<div class="rank-who"><strong>'+who+'</strong><span>'+(position!==null?'অবস্থান: '+ordinal(position):'অবস্থান এখনো ঠিক করা হয়নি')+'</span></div>'
         +'<div class="rank-total"><strong>'+toBengaliDigits(formatTotal(entry.total))+'</strong><span>মোট নম্বর</span></div>'
-        +moveButtons
+        +manualField
         +'</div>';
     }).join('');
-    rankCopyText=ranked.map((entry,index)=>{
-      const who=entry.name||('শিক্ষার্থী '+toBengaliDigits(entry.order+1));
-      return ordinal(positions[index])+' — '+who+' — মোট নম্বর: '+toBengaliDigits(formatTotal(entry.total));
-    }).join('\n');
-    rankList.querySelectorAll('[data-move]').forEach(button=>{
-      button.addEventListener('click',()=>{
-        const from=Number(button.dataset.index);
-        const to=from+Number(button.dataset.move);
-        if(to<0||to>=ranked.length)return;
-        if(ranked[from].total!==ranked[to].total)return;
-        const temp=ranked[from];ranked[from]=ranked[to];ranked[to]=temp;
-        renderRank();
-        setRankStatus('আপনার ঠিক করে দেওয়া অনুযায়ী অবস্থান সাজানো হয়েছে।',false);
-      });
-    });
+    if(positions){
+      rankCopyText=ranked.map((entry,index)=>{
+        const who=entry.name||('শিক্ষার্থী '+toBengaliDigits(entry.order+1));
+        return ordinal(positions[index])+' — '+who+' — মোট নম্বর: '+toBengaliDigits(formatTotal(entry.total));
+      }).join('\n');
+    }else{
+      rankCopyText='';
+    }
   }
   function calculateRank(){
+    if(inputChangedSinceRender){
+      Object.keys(manualPositions).forEach(key=>delete manualPositions[key]);
+      inputChangedSinceRender=false;
+    }else{
+      collectManualPositions();
+    }
     const parsed=parseEntries();
     if(parsed.badLines.length){
-      ranked=[];rankList.innerHTML='';rankCopyText='';tieBanner.classList.remove('show');
+      ranked=[];resolved=false;rankList.innerHTML='';rankCopyText='';
       setRankStatus(toBengaliDigits(parsed.badLines.join(', '))+' নম্বর লাইনে মোট নম্বর পাওয়া যায়নি। ওই লাইন ঠিক করে আবার চেষ্টা করুন।',true);
       return;
     }
     if(parsed.entries.length<2){
-      ranked=[];rankList.innerHTML='';rankCopyText='';tieBanner.classList.remove('show');
+      ranked=[];resolved=false;rankList.innerHTML='';rankCopyText='';
       setRankStatus('অবস্থান বের করতে অন্তত দুজনের মোট নম্বর দিন।',true);
       return;
     }
     ranked=parsed.entries.slice().sort((a,b)=>(b.total-a.total)||(a.order-b.order));
-    renderRank();
     saveRankState();
-    setRankStatus(toBengaliDigits(ranked.length)+' জনের অবস্থান বের করা হয়েছে।',false);
+    const groups=tieGroups(ranked);
+    if(groups.length===0){
+      resolved=true;
+      renderRank(ranked.map((entry,index)=>index+1));
+      setRankStatus(toBengaliDigits(ranked.length)+' জনের অবস্থান বের করা হয়েছে।',false);
+      return;
+    }
+    const check=validateManualPositions(groups);
+    if(!check.ok){
+      resolved=false;
+      renderRank(null);
+      const tiedCount=groups.reduce((sum,group)=>sum+group.entries.length,0);
+      setRankStatus(toBengaliDigits(tiedCount)+' জনের মোট নম্বর একই হয়েছে, তাই এখনো অবস্থান নির্ণয় করা হয়নি। '+check.message,check.complete);
+      return;
+    }
+    const positions=ranked.map((entry,index)=>{
+      const written=manualPositions[entry.order];
+      return written!==undefined&&String(written).trim()!==''&&groups.some(group=>group.entries.includes(entry))
+        ?Number(toEnglishDigits(written))
+        :index+1;
+    });
+    const orderByPosition=ranked.map((entry,index)=>({entry:entry,position:positions[index]}))
+      .sort((a,b)=>(a.position-b.position)||(b.entry.total-a.entry.total)||(a.entry.order-b.entry.order));
+    ranked=orderByPosition.map(item=>item.entry);
+    resolved=true;
+    renderRank(orderByPosition.map(item=>item.position));
+    setRankStatus(toBengaliDigits(ranked.length)+' জনের অবস্থান নির্ণয় করা হয়েছে।',false);
   }
 
   document.getElementById('openRank').addEventListener('click',()=>{
@@ -514,17 +537,16 @@ resetResults('নম্বর লিখে = চাপুন।');
     rankView.classList.remove('open');
     calcView.style.display='flex';
   });
-  tieJoint.addEventListener('click',()=>setTieMode('joint',true));
-  tieManual.addEventListener('click',()=>setTieMode('manual',true));
-  tieJoint2.addEventListener('click',()=>setTieMode('joint',true));
-  tieManual2.addEventListener('click',()=>setTieMode('manual',true));
   document.getElementById('calcRank').addEventListener('click',calculateRank);
   document.getElementById('clearRank').addEventListener('click',()=>{
-    rankInput.value='';ranked=[];rankList.innerHTML='';rankCopyText='';tieBanner.classList.remove('show');
+    rankInput.value='';ranked=[];resolved=false;rankList.innerHTML='';rankCopyText='';
+    Object.keys(manualPositions).forEach(key=>delete manualPositions[key]);
     setRankStatus('',false);saveRankState();rankInput.focus();
   });
   document.getElementById('copyRank').addEventListener('click',async()=>{
-    if(!rankCopyText){setRankStatus('আগে অবস্থান বের করুন, তারপর কপি করুন।',true);return;}
+    if(!resolved||!rankCopyText){
+      setRankStatus('আগে অবস্থান নির্ণয় শেষ করুন, তারপর কপি করুন।',true);return;
+    }
     try{
       if(navigator.clipboard&&window.isSecureContext){
         await navigator.clipboard.writeText(rankCopyText);
@@ -543,18 +565,14 @@ resetResults('নম্বর লিখে = চাপুন।');
   });
   rankInput.addEventListener('input',()=>{
     saveRankState();
+    inputChangedSinceRender=true;
     if(ranked.length)setRankStatus('নম্বর বদলেছে। নতুন অবস্থান দেখতে “অবস্থান বের করুন” চাপুন।',false);
   });
 
   try{
     const savedInput=localStorage.getItem('mcalc-rank-input');
-    const savedMode=localStorage.getItem('mcalc-rank-tie-mode');
-    if(savedInput)rankInput.value=savedInput;
-    setTieMode(savedMode||'joint',false);
-    if(savedInput&&savedInput.trim())calculateRank();
-  }catch(e){
-    setTieMode('joint',false);
-  }
+    if(savedInput){rankInput.value=savedInput;calculateRank();}
+  }catch(e){}
 })();
 </script>
 
